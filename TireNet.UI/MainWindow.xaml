@@ -1,0 +1,82 @@
+﻿<Window x:Class="TireNet.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TireNet.UI"
+        mc:Ignorable="d"
+        Title="TireNet" Height="751" Width="1475" Loaded="Window_Loaded">
+    <Grid ShowGridLines="False">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="160"></ColumnDefinition>
+            <ColumnDefinition Width="4*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="80"></RowDefinition>
+            <RowDefinition Height="4*"></RowDefinition>
+        </Grid.RowDefinitions>
+
+        <Rectangle Fill="#1B263B" Grid.Column ="0" Grid.RowSpan="2"></Rectangle>
+        <Rectangle Fill="#415A77" Grid.Column ="1"></Rectangle>
+        <Rectangle Fill="#E0E1DD" Grid.Column ="1" Grid.Row="2"></Rectangle>
+
+        <Button x:Name="Button_Add" Content="Додати нове авто" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left" Margin="10,0,0,75" Width="143" Height="50" VerticalAlignment="Bottom" Click="Button_Add_Click" Background="#FFE0E1DD" FontSize="14" FontWeight="Bold" BorderBrush="{x:Null}"/>
+        <Button x:Name="Button_Login" Content="Увійти" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left" Margin="10,20,0,0" Width="143" Height="50" VerticalAlignment="Top" Click="Button_Login_Click" Background="#FFE0E1DD" FontSize="18" FontWeight="Bold" BorderBrush="{x:Null}"/>
+        <Button x:Name="Button_Exit" Content="Вийти" Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left" Margin="10,20,0,0" Width="143" Height="50" VerticalAlignment="Top" Click="Button_Exit_Click" Background="#FFE0E1DD" FontSize="18" FontWeight="Bold" BorderBrush="{x:Null}"/>
+        <Button x:Name="Button_Compare" Content="Порівняти" Grid.Column="0" HorizontalAlignment="Left" Margin="10,78,0,0" Width="143" Height="50" VerticalAlignment="Top" Click="Button_Compare_Click" Background="#FFE0E1DD" FontSize="18" FontWeight="Bold" BorderBrush="{x:Null}" Grid.RowSpan="2"/>
+        <RadioButton x:Name="RadioButton_Car" Content="Авто на ДВЗ" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left" Margin="10,0,0,52" Width="143" Height="18" VerticalAlignment="Bottom" Background="#FFE0E1DD" Foreground="#FFE0E1DD"/>
+        <RadioButton x:Name="RadioButton_ECar" Content="Електрокар" IsChecked="true" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left" Margin="10,0,0,34" Width="143" Height="18" VerticalAlignment="Bottom" Foreground="#FFE0E1DD"/>
+        <RadioButton x:Name="RadioButton_Hybrid" Content="Гібридний авто" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left" Margin="10,0,0,16" Width="143" Height="18" VerticalAlignment="Bottom" Foreground="#FFE0E1DD"/>
+        <Button x:Name="Button_Update" Content="Оновити" Grid.Row="1" Grid.Column="0" HorizontalAlignment="Left" Margin="10,58,0,0" Width="143" Height="50" VerticalAlignment="Top" Click="Button_Update_Click" FontSize="18" Background="#FFE0E1DD" FontWeight="Bold" BorderBrush="{x:Null}" />
+
+        <ScrollViewer Grid.Column="1" Grid.Row="1">
+            <ItemsControl x:Name="VehicleItemsControl" MouseLeftButtonUp="VehicleItemsControl_MouseLeftButtonUp">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="5">
+                            <StackPanel Orientation="Horizontal">
+                                <Image Source="{Binding ImagePath}" Width="100" Height="60" Margin="5" Stretch="Uniform"/>
+                                <StackPanel Margin="10,0,0,0">
+                                    <TextBlock Text="{Binding Brand}" FontSize="14" FontWeight="Bold"></TextBlock>
+                                    <TextBlock Text="{Binding Model}" FontSize="14"></TextBlock>
+                                    <TextBlock Text="{Binding Generation}" FontSize="10"></TextBlock>
+                                    <TextBlock Text="{Binding TheTypeOfVehicle}" FontSize="10"></TextBlock>
+                                    <CheckBox Content="Обрати авто для порівняння" FontStyle="Italic" IsChecked="{Binding IsSelected}"></CheckBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <Label x:Name="Label_Sort" Content="Сортувати за:" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2,0,0,7" Foreground="#E0E1DD" FontSize="14"></Label>
+        <ComboBox x:Name="Combobox_Sort" Grid.Column="1" Grid.Row="0" Width="100" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="100,0,0,10" BorderBrush="{x:Null}" SelectedIndex="0">
+            <ComboBoxItem Content="Маркою"></ComboBoxItem>
+            <ComboBoxItem Content="Ціною"></ComboBoxItem>
+            <ComboBoxItem Content="Потужністю"></ComboBoxItem>
+        </ComboBox>
+        <Button x:Name="Button_Sort" Content="Сортувати" Width="200" Height="30" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2,0,0,40" Click="Button_Sort_Click" Background="#FFE0E1DD" BorderBrush="{x:Null}" FontSize="18" FontWeight="Bold"></Button>
+        <Image x:Name="Image_Arrows" Grid.Column="1" Grid.Row="0" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="204,0,0,48" Source="D:\Навчання\1_Курс_2_семестр\ООП\Курсова\TireNetImages\arrows.png"></Image>
+        <Image x:Name="Image_ArrowUp" Grid.Column="1" Grid.Row="0" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="204,0,0,56" Source="D:\Навчання\1_Курс_2_семестр\ООП\Курсова\TireNetImages\arrow_up.png"></Image>
+        <Image x:Name="Image_ArrowDown" Grid.Column="1" Grid.Row="0" Width="16" Height="16" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="204,0,0,48" Source="D:\Навчання\1_Курс_2_семестр\ООП\Курсова\TireNetImages\arrow_down.png"></Image>
+        <TextBox x:Name="TextBox_Search" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="225,0,115,40" Background="#FFE0E1DD" FontSize="16"/>
+        <Button x:Name="Button_Search" Content="Пошук" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="0,0,10,40" Background="#FFE0E1DD" BorderBrush="{x:Null}" FontSize="18" FontWeight="Bold" HorizontalAlignment="Right" Width="90" Click="Button_Search_Click"/>
+        <Button x:Name="Button_Search_Deny" Content="Відмінити" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="0,0,10,5" Background="#FFE0E1DD" BorderBrush="{x:Null}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" Width="90" Click="Button_Search_Deny_Click"/>
+        <Button x:Name="Button_Search_Clear" Content="Очистити" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="0,0,116,5" Background="#FFE0E1DD" BorderBrush="{x:Null}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" Width="90" Click="Button_Search_Clear_Click"/>
+        <Label x:Name="Label_Price" Content="Ціна $" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="222,0,0,8" Foreground="#E0E1DD" FontSize="14"/>
+        <Label x:Name="Label_PriceFrom" Content="від:" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="272,0,0,8" Foreground="#E0E1DD" FontSize="14"/>
+        <Label x:Name="Label_PriceTo" Content="до:" Grid.Column="1" Grid.Row="0" VerticalAlignment="Bottom" Margin="390,0,0,8" Foreground="#E0E1DD" FontSize="14" HorizontalAlignment="Left" Width="29"/>
+        <TextBox x:Name="TextBox_PriceFrom" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="305,0,0,5" Background="#FFE0E1DD" FontSize="16" HorizontalAlignment="Left" Width="80"/>
+        <TextBox x:Name="TextBox_PriceTo" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="425,0,0,5" Background="#FFE0E1DD" FontSize="16" HorizontalAlignment="Left" Width="80"/>
+        <Label x:Name="Label_Horsepower" Content="Потужність (к.с.)" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="520,0,0,8" Foreground="#E0E1DD" FontSize="14"/>
+        <Label x:Name="Label_HorsepowerFrom" Content="від:" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="639,0,0,8" Foreground="#E0E1DD" FontSize="14"/>
+        <Label x:Name="Label_HorsepowerTo" Content="до:" Grid.Column="1" Grid.Row="0" VerticalAlignment="Bottom" Margin="757,0,0,8" Foreground="#E0E1DD" FontSize="14" HorizontalAlignment="Left" Width="29"/>
+        <TextBox x:Name="TextBox_HorsepowerFrom" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="672,0,0,5" Background="#FFE0E1DD" FontSize="16" HorizontalAlignment="Left" Width="80"/>
+        <TextBox x:Name="TextBox_HorsepowerTo" Grid.Column="1" Grid.Row="0" Height="30" VerticalAlignment="Bottom" Margin="792,0,0,5" Background="#FFE0E1DD" FontSize="16" HorizontalAlignment="Left" Width="80"/>
+        <Label x:Name="Label_Stick1" Content="|" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="507,0,0,-6" Foreground="#E0E1DD" FontSize="41"></Label>
+        <Label x:Name="Label_Stick2" Content="|" Grid.Column="1" Grid.Row="0" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="876,0,0,-6" Foreground="#E0E1DD" FontSize="41"></Label>
+        <CheckBox x:Name="CheckBox_Car" Content="ДВЗ" Grid.Column="1" Grid.Row="0" VerticalAlignment="Bottom" Margin="900,0,0,8" Foreground="#E0E1DD" FontSize="14" HorizontalAlignment="Left" IsChecked="true"></CheckBox>
+        <CheckBox x:Name="CheckBox_ECar" Content="Електро" Grid.Column="1" Grid.Row="0" VerticalAlignment="Bottom" Margin="960,0,0,8" Foreground="#E0E1DD" FontSize="14" HorizontalAlignment="Left" IsChecked="true"></CheckBox>
+        <CheckBox x:Name="CheckBox_Hybrid" Content="Гібрид" Grid.Column="1" Grid.Row="0" VerticalAlignment="Bottom" Margin="1040,0,0,8" Foreground="#E0E1DD" FontSize="14" HorizontalAlignment="Left" IsChecked="true"></CheckBox>
+    </Grid>
+</Window>
