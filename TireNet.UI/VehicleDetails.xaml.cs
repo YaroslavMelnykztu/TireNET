@@ -142,7 +142,7 @@ namespace TireNet.UI
             var result = MessageBox.Show("Ви впевнені, що хочете видалити авто?", "Підтвердження видалення", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result == MessageBoxResult.Yes)
             {
-                bool isDeleted = DataBase.DeleteVehicle(theVehicle);
+                bool isDeleted = VehicleRepository.DeleteVehicle(theVehicle.Id);
                 if (isDeleted)
                 {
                     MessageBox.Show("Ви видалили авто з бази даних", "Так!", MessageBoxButton.OK, MessageBoxImage.Information);

@@ -24,7 +24,7 @@ namespace TireNet.UI
         public RegisterWindow()
         {
             InitializeComponent();
-            List<Person> users = DataBase.LoadUsers();
+            List<Person> users = UserRepository.LoadUsers();
             usersList = users;
         }
         List<Person> usersList;
@@ -84,7 +84,7 @@ namespace TireNet.UI
                 if (result == MessageBoxResult.Yes)
                 {
                     Person user = new Person(name, email, password, role);
-                    DataBase.AddUser(user);
+                    UserRepository.AddUser(user);
                     MessageBox.Show("Ви зареєструвались", "Так!", MessageBoxButton.OK, MessageBoxImage.Information);
                 }
                 else if (result == MessageBoxResult.No)
@@ -94,7 +94,7 @@ namespace TireNet.UI
             {
                 role = UserType.Admin;
                 Person user = new Person(name, email, password, role);
-                DataBase.AddUser(user);
+                UserRepository.AddUser(user);
                 MessageBox.Show("Ви зареєструвались", "Так!", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             else

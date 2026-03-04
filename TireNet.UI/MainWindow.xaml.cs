@@ -33,8 +33,9 @@ namespace TireNet.UI
         private List<Vehicle> CurrentList;
         public MainWindow()
         {
-            TireNet.data.DataBase.Initialize();
-            TireNet.data.DataBase.InitializeUsers();
+
+            TireNet.data.VehicleRepository.Initialize();
+            TireNet.data.UserRepository.Initialize();
 
             InitializeComponent();
 
@@ -42,11 +43,12 @@ namespace TireNet.UI
             Image_ArrowDown.Visibility = Visibility.Collapsed;
             Button_Search_Deny.Visibility = Visibility.Collapsed;
 
-            List<Vehicle> ListVehicles = DataBase.LoadVehicles();
-            VehicleItemsControl.ItemsSource = ListVehicles;
+            List<Vehicle> ListVehicles = VehicleRepository.LoadVehicles();
+
             OriginalList = ListVehicles;
             CurrentList = new List<Vehicle>(OriginalList);
-            VehicleItemsControl.ItemsSource = new List<Vehicle>(OriginalList);
+
+            VehicleItemsControl.ItemsSource = CurrentList;
 
             Button_Exit.Visibility = Visibility.Collapsed;
             Button_Add.Visibility = Visibility.Collapsed;
@@ -177,11 +179,12 @@ namespace TireNet.UI
 
         private void Button_Update_Click(object sender, RoutedEventArgs e)
         {
-            List<Vehicle> ListVehicles = DataBase.LoadVehicles();
+            List<Vehicle> ListVehicles = VehicleRepository.LoadVehicles();
             OriginalList = ListVehicles;
             CurrentList = new List<Vehicle>(OriginalList);
+
             VehicleItemsControl.ItemsSource = null;
-            VehicleItemsControl.ItemsSource = new List<Vehicle>(OriginalList);
+            VehicleItemsControl.ItemsSource = CurrentList;
         }
         private void SearchVehicles(string query)
         {
