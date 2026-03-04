@@ -24,7 +24,7 @@ namespace TireNet.UI
         public LoginWindow()
         {
             InitializeComponent();
-            List<Person> users = DataBase.LoadUsers();
+            List<Person> users = UserRepository.LoadUsers();
             usersList = users;
         }
         List<Person> usersList;

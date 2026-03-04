@@ -13,232 +13,88 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using TireNet.data;
 
+
 namespace TireNet.UI
 {
-    /// <summary>
-    /// Interaction logic for AddHybridWindow.xaml
-    /// </summary>
     public partial class AddHybridWindow : Window
     {
         public Hybrid _vehicleToEdit;
+        string ImagePathString = "";
+
         public AddHybridWindow()
         {
             InitializeComponent();
+            LoadEnums();
+        }
 
+        public AddHybridWindow(Hybrid vehicleToEdit) : this()
+        {
+            _vehicleToEdit = vehicleToEdit;
+            FillFields();
+        }
+
+        private void LoadEnums()
+        {
             ComboBox_Body.ItemsSource = Enum.GetValues(typeof(VehicleType));
             ComboBox_Drive.ItemsSource = Enum.GetValues(typeof(DriveType));
             ComboBox_Gearbox.ItemsSource = Enum.GetValues(typeof(GearboxType));
             ComboBox_TypeOfEngine.ItemsSource = Enum.GetValues(typeof(EngineType));
             ComboBox_Fuel.ItemsSource = Enum.GetValues(typeof(FuelType));
         }
-        public AddHybridWindow(Hybrid vehicleToEdit)
+
+        private void FillFields()
         {
-            InitializeComponent();
-            _vehicleToEdit = vehicleToEdit;
             TextBox_Brand.Text = _vehicleToEdit.Brand;
             TextBox_Model.Text = _vehicleToEdit.Model;
             TextBox_Generation.Text = _vehicleToEdit.Generation;
-
             ImagePathString = _vehicleToEdit.ImagePath;
-            Image_Car.Source = new BitmapImage(new Uri(_vehicleToEdit.ImagePath));
-
+            ImageHelper.UpdateImageControl(Image_Car, ImagePathString);
             ComboBox_Body.SelectedIndex = (int)_vehicleToEdit.Body;
-
-            int price = _vehicleToEdit.Price;
-            TextBox_Price.Text = price.ToString();
-            int horsepower = _vehicleToEdit.Horsepower;
-            TextBox_Horsepower.Text = horsepower.ToString();
-
+            TextBox_Price.Text = _vehicleToEdit.Price.ToString();
+            TextBox_Horsepower.Text = _vehicleToEdit.Horsepower.ToString();
             ComboBox_Drive.SelectedIndex = (int)_vehicleToEdit.Drive;
             ComboBox_Gearbox.SelectedIndex = (int)_vehicleToEdit.Gearbox;
-
-            double engineCapacity = _vehicleToEdit.EngineCapacity;
-            TextBox_EngineCapacity.Text = engineCapacity.ToString();
-
+            TextBox_EngineCapacity.Text = _vehicleToEdit.EngineCapacity.ToString();
             ComboBox_TypeOfEngine.SelectedIndex = (int)_vehicleToEdit.TypeOfEngine;
-
-            int cylinder = _vehicleToEdit.Cylinder;
-            TextBox_Cylinder.Text = cylinder.ToString();
-
+            TextBox_Cylinder.Text = _vehicleToEdit.Cylinder.ToString();
             ComboBox_Fuel.SelectedIndex = (int)_vehicleToEdit.Fuel;
-
-            double fuelConsumption = _vehicleToEdit.FuelConsumption;
-            TextBox_FuelConsumption.Text = fuelConsumption.ToString();
-
-            int range = _vehicleToEdit.Range;
-            TextBox_Range.Text = range.ToString();
-        }
-
-        private string ImagePathString;
-        private void Button_Select_Image_Click(object sender, RoutedEventArgs e)
-        {
-            Microsoft.Win32.OpenFileDialog select_image = new Microsoft.Win32.OpenFileDialog();
-            select_image.Filter = "Image (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
-
-            if (select_image.ShowDialog() == true)
-            {
-                ImagePathString = select_image.FileName;
-                BitmapImage image = new BitmapImage();
-                image.BeginInit();
-                image.UriSource = new Uri(ImagePathString);
-                image.EndInit();
-                Image_Car.Source = image;
-            }
+            TextBox_FuelConsumption.Text = _vehicleToEdit.FuelConsumption.ToString();
+            TextBox_Range.Text = _vehicleToEdit.Range.ToString();
         }
 
         private void Button_Save_Click(object sender, RoutedEventArgs e)
         {
-            bool ok;
-            string brand;
-            if (!string.IsNullOrWhiteSpace(TextBox_Brand.Text))
-                brand = $"{TextBox_Brand.Text}";
-            else
+            if (!ValidationService.IsNotEmpty(TextBox_Brand.Text) || !ValidationService.IsNotEmpty(ImagePathString))
             {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели марку", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Заповніть поля!");
                 return;
             }
 
-            string model;
-            if (!string.IsNullOrWhiteSpace(TextBox_Model.Text))
-                model = $"{TextBox_Model.Text}";
-            else
+            if (!ValidationService.TryParseInt(TextBox_Price.Text, 0, 10000000, out int price) ||
+                !ValidationService.TryParseInt(TextBox_Range.Text, 0, 5000, out int range) ||
+                !ValidationService.TryParseDouble(TextBox_EngineCapacity.Text, 0, 20, out double cap))
             {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели модель", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show("Перевірте числові дані!");
                 return;
             }
 
-            string generation;
-            if (!string.IsNullOrWhiteSpace(TextBox_Generation.Text))
-                generation = $"{TextBox_Generation.Text}";
-            else
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели покоління", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
+            VehicleService.ProcessHybridSave(_vehicleToEdit, TextBox_Brand.Text, TextBox_Model.Text, TextBox_Generation.Text,
+                ImagePathString, ComboBox_Body.SelectedIndex, price, int.Parse(TextBox_Horsepower.Text),
+                ComboBox_Drive.SelectedIndex, ComboBox_Gearbox.SelectedIndex, cap,
+                ComboBox_TypeOfEngine.SelectedIndex, int.Parse(TextBox_Cylinder.Text),
+                ComboBox_Fuel.SelectedIndex, double.Parse(TextBox_FuelConsumption.Text), range);
 
-            string imagePath = ImagePathString;
-            if (string.IsNullOrWhiteSpace(imagePath))
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви обрали картинку", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
+            MessageBox.Show(_vehicleToEdit != null ? "Гібрид оновлено!" : "Гібрид додано!");
+            this.Close();
+        }
 
-            int bodyIndex = ComboBox_Body.SelectedIndex;
-            VehicleType body;
-            switch (bodyIndex)
+        private void Button_Select_Image_Click(object sender, RoutedEventArgs e)
+        {
+            string path = ImageHelper.SelectImagePath();
+            if (path != null)
             {
-                case 0: body = VehicleType.Sedan; break;
-                case 1: body = VehicleType.Wagon; break;
-                case 2: body = VehicleType.Coupe; break;
-                case 3: body = VehicleType.Hatchback; break;
-                case 4: body = VehicleType.Bus; break;
-                case 5: body = VehicleType.Minivan; break;
-                case 6: body = VehicleType.Pickup; break;
-                case 7: body = VehicleType.Truck; break;
-                case 8: body = VehicleType.SUV; break;
-                default: MessageBox.Show("Помилка вибору типу кузова авто", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error); return;
-            }
-
-            int price;
-            ok = int.TryParse(TextBox_Price.Text, out price);
-            if (!ok || price < 0)
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели ціле значення ціни авто", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            int horsepower;
-            ok = int.TryParse(TextBox_Horsepower.Text, out horsepower);
-            if (!ok || horsepower > 2000 || horsepower < 0)
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели ціле значення потужності авто [0-2000]", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            int driveIndex = ComboBox_Drive.SelectedIndex;
-            DriveType drive;
-            switch (driveIndex)
-            {
-                case 0: drive = DriveType.AWD; break;
-                case 1: drive = DriveType.RWD; break;
-                case 2: drive = DriveType.FWD; break;
-                default: MessageBox.Show("Помилка вибору приводу авто", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error); return;
-            }
-
-            int gearboxIndex = ComboBox_Gearbox.SelectedIndex;
-            GearboxType gearbox;
-            switch (gearboxIndex)
-            {
-                case 0: gearbox = GearboxType.Auto; break;
-                case 1: gearbox = GearboxType.Manual; break;
-                default: MessageBox.Show("Помилка вибору коробки передач авто", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error); return;
-            }
-
-            double engineCapacity;
-            ok = double.TryParse(TextBox_EngineCapacity.Text, out engineCapacity);
-            if (!ok || engineCapacity > 26.9 || engineCapacity < 0)
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели об'єм двигуна [0-26.9]", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            int typeOfEngineIndex = ComboBox_TypeOfEngine.SelectedIndex;
-            EngineType typeOfEngine;
-            switch (typeOfEngineIndex)
-            {
-                case 0: typeOfEngine = EngineType.V; break;
-                case 1: typeOfEngine = EngineType.W; break;
-                case 2: typeOfEngine = EngineType.L; break;
-                case 3: typeOfEngine = EngineType.Wankel; break;
-                default: MessageBox.Show("Помилка вибору типу двигуна авто", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error); return;
-            }
-
-            int cylinder;
-            ok = int.TryParse(TextBox_Cylinder.Text, out cylinder);
-            if (!ok || cylinder < 0 || cylinder > 16)
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели ціле кількості циліндрів (Якщо немає, введіть 0)", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            int fuelIndex = ComboBox_Fuel.SelectedIndex;
-            FuelType fuel;
-            switch (fuelIndex)
-            {
-                case 0: fuel = FuelType.Petrol; break;
-                case 1: fuel = FuelType.Diesel; break;
-                default: MessageBox.Show("Помилка вибору типу пального авто", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error); return;
-            }
-
-            double fuelConsumption;
-            ok = double.TryParse(TextBox_FuelConsumption.Text, out fuelConsumption);
-            if (!ok || fuelConsumption > 1000 || fuelConsumption < 0)
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели середню витрату палива [0-1000]", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            int range;
-            ok = int.TryParse(TextBox_Range.Text, out range);
-            if (!ok || range < 0 || range > 5000)
-            {
-                MessageBox.Show("Перевірте, будь ласка, чи Ви ввели ціле значення запасу ходу [0-5000]", "Помилка!", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
-            if (_vehicleToEdit != null)
-            {
-                _vehicleToEdit.UpdateVehicle(brand, model, generation, imagePath, body, price, horsepower, drive, gearbox);
-                _vehicleToEdit.UpdateCar(engineCapacity, typeOfEngine, cylinder, fuel, fuelConsumption);
-                _vehicleToEdit.UpdateHybrid(range);
-                DataBase.UpdateVehicle(_vehicleToEdit);
-                MessageBox.Show("Ви оновили гібридний авто", "Так!", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-            else
-            {
-                Hybrid hybrid = new Hybrid(brand, model, generation, imagePath, body, price, horsepower, drive, gearbox, engineCapacity, typeOfEngine, cylinder, fuel, fuelConsumption, range);
-                DataBase.AddHybrid(hybrid);
-                MessageBox.Show("Ви додали гібридний авто до бази даних", "Так!", MessageBoxButton.OK, MessageBoxImage.Information);
+                ImagePathString = path;
+                ImageHelper.UpdateImageControl(Image_Car, path);
             }
         }
     }
